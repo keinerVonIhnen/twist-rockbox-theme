@@ -19,10 +19,10 @@ The light variants use deeper shades of each accent, so text in the accent color
 ## Features
 
 - **Main menu**: the menu itself is a giant lowercase list, the way the Zune HD did it.
-- **Lists**: a small caps label (`SETTINGS`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent color, with no bar.
+- **Lists**: a small lowercase label (`settings`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent color, with no bar.
 - **Tray**: play state, clock and battery on every screen. The battery turns accent-colored when it's low or charging, and the label shows the volume while you change it.
 - **Now playing**: a giant artist name in a faint gray, cut off by the tray above, the art below and the right screen edge, like the Zune HD's background text. Then album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
-- **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date. In the menus the tray says `LOCKED` and the list stays visible (see *Why the lock screen only covers Now Playing*).
+- **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date. In the menus the tray says `locked` and the list stays visible (see *Why the lock screen only covers Now Playing*).
 
 ## Installing
 

@@ -1,13 +1,13 @@
 # Twist (pink, light) - base skin
 #
 # Layout, 320x240:
-#   tray     y 0-17    small caps screen label left, play state + clock + battery right
+#   tray     y 0-17    small lowercase screen label left, play state + clock + battery right
 #   header   y 16-60   the current list title in huge lowercase, bleeding off the right edge
 #   list     y 66-234  lists in 20px; the selected row is drawn in the accent colour
 # The main menu has no header: the menu itself is the huge lowercase list.
 #
 # Hold: the now playing screen (WPS) turns into a full lock screen. In the menus
-# the list stays and the tray label says LOCKED. Covering a list doesn't work in
+# the list stays and the tray label says "locked". Covering a list doesn't work in
 # Rockbox: lists keep a copy of their viewport and only refresh it on a theme
 # change, so after unlocking the list would stay blank until you press select.
 #
@@ -28,13 +28,13 @@
 %Vl(trl,12,2,200,15,2)
 %Vf(707070)
 %Vb(ffffff)
-%al%?mv<VOLUME  %pv dB|%?cs<ROCKBOX|NOW PLAYING|RECORDING|FM RADIO|PLAYLIST|SETTINGS|FILES|DATABASE|PLUGINS|QUICK SETTINGS|PITCH|SETTINGS|PLAYLISTS|PLUGIN|MENU|SYSTEM|TIME & DATE|BOOKMARKS|SHORTCUTS|TRACK INFO|USB|ROCKBOX>>
+%al%?mv<volume  %pv dB|%?cs<rockbox|now playing|recording|fm radio|playlist|settings|files|database|plugins|quick settings|pitch|settings|playlists|plugin|menu|system|time & date|bookmarks|shortcuts|track info|usb|rockbox>>
 #
 # label while the hold switch is on
 %Vl(trk,12,2,200,15,2)
 %Vf(d6007f)
 %Vb(ffffff)
-%alLOCKED
+%allocked
 #
 # clock
 %Vl(trc,236,2,46,15,2)

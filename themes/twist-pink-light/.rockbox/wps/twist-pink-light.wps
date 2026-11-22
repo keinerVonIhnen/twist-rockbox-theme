@@ -69,7 +69,7 @@
 %Vl(wnl,152,164,156,15,2)
 %Vf(d6007f)
 %Vb(ffffff)
-%alUP NEXT
+%alup next
 #
 %Vl(wnt,152,180,156,19,6)
 %Vf(707070)
@@ -92,7 +92,7 @@
 %Vl(lks,12,22,296,15,2)
 %Vf(d6007f)
 %Vb(ffffff)
-%al%?mp<STOPPED|NOW PLAYING|PAUSED|NOW PLAYING|NOW PLAYING|NOW PLAYING>
+%al%?mp<stopped|now playing|paused|now playing|now playing|now playing>
 #
 %Vl(lkt,12,39,296,22,-)
 %Vf(000000)
