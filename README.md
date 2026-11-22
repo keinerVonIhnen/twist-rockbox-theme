@@ -21,7 +21,7 @@ The light variants use deeper shades of each accent, so text in the accent color
 - **Main menu**: the menu itself is a giant lowercase list, the way the Zune HD did it.
 - **Lists**: a small caps label (`SETTINGS`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent color, with no bar.
 - **Tray**: play state, clock and battery on every screen. The battery turns accent-colored when it's low or charging, and the label shows the volume while you change it.
-- **Now playing**: a giant artist name in a faint grey, cut off by the tray above, the art below and the right screen edge, like the Zune HD's background text. Then album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
+- **Now playing**: a giant artist name in a faint gray, cut off by the tray above, the art below and the right screen edge, like the Zune HD's background text. Then album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
 - **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date. In the menus the tray says `LOCKED` and the list stays visible (see *Why the lock screen only covers Now Playing*).
 
 ## Installing
@@ -38,7 +38,7 @@ All four variants share their fonts, so installing several costs almost no extra
 - **bottom**: a viewport shorter than the font clips the bottoms of the letters
 - **top**: `convttf -Ta N` slices N pixels off the top of every glyph. The cut font is sized by x-height, so the cut lands at the same place in any font.
 
-**Letter spacing.** Stock `convttf` throws away a font's advance widths and side bearings. It makes every glyph cell exactly as wide as its ink and centres the ink, so letters with straight stems (u n i t) touch. `patches/convttf-keep-spacing.patch` adds a `-A` option that keeps the font's own spacing, and the build always uses it.
+**Letter spacing.** Stock `convttf` throws away a font's advance widths and side bearings. It makes every glyph cell exactly as wide as its ink and centers the ink, so letters with straight stems (u n i t) touch. `patches/convttf-keep-spacing.patch` adds a `-A` option that keeps the font's own spacing, and the build always uses it.
 
 ## Building
 
@@ -91,7 +91,7 @@ python3 tools/fixcovers.py <music dir> <backup dir> [--apply]      # dry run wit
 
 ## Fonts
 
-The fonts are **TwistSans**, converted from [Comfortaa](https://github.com/alexeiva/comfortaa) by The Comfortaa Project Authors under the [SIL Open Font License 1.1](src/fonts/Comfortaa-OFL.txt). Comfortaa is a Reserved Font Name, so the converted (and lowercase-mapped) fonts carry a different name. The licence ships next to them as `TwistSans-License.txt`.
+The fonts are **TwistSans**, converted from [Comfortaa](https://github.com/alexeiva/comfortaa) by The Comfortaa Project Authors under the [SIL Open Font License 1.1](src/fonts/Comfortaa-OFL.txt). Comfortaa is a Reserved Font Name, so the converted (and lowercase-mapped) fonts carry a different name. The license ships next to them as `TwistSans-License.txt`.
 
 ## License
 
