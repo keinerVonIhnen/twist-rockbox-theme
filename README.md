@@ -1,9 +1,9 @@
 # Twist
 
 A Zune HD / Metro-inspired theme for [Rockbox](https://www.rockbox.org/), made for 320×240 players: iPod Video 5G, iPod Classic 6G/7G and others.
-It's all typography: one background, one text colour, one accent, and huge lowercase headers that run off the edge of the screen.
+It's all typography: one background, one text color, one accent, and huge lowercase headers that run off the edge of the screen.
 
-*Twist* was the name of the original Zune's interface. Its codename was Argo.
+*Twist* was the name of the original Zune's interface.
 
 ![All four variants: main menu, lists, now playing, lock screen](screenshots/overview.png)
 
@@ -14,13 +14,13 @@ It's all typography: one background, one text colour, one accent, and huge lower
 | `twist-light` | white | copper `#c2561a` |
 | `twist-pink-light` | white | pink `#d6007f` |
 
-The light variants use deeper shades of each accent, so text in the accent colour keeps at least 4.5:1 contrast on white.
+The light variants use deeper shades of each accent, so text in the accent color keeps at least 4.5:1 contrast on white.
 
 ## Features
 
 - **Main menu**: the menu itself is a giant lowercase list, the way the Zune HD did it.
-- **Lists**: a small caps label (`SETTINGS`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent colour, with no bar.
-- **Tray**: play state, clock and battery on every screen. The battery turns accent-coloured when it's low or charging, and the label shows the volume while you change it.
+- **Lists**: a small caps label (`SETTINGS`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent color, with no bar.
+- **Tray**: play state, clock and battery on every screen. The battery turns accent-colored when it's low or charging, and the label shows the volume while you change it.
 - **Now playing**: a giant artist name in a faint grey, cut off by the tray above, the art below and the right screen edge, like the Zune HD's background text. Then album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
 - **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date. In the menus the tray says `LOCKED` and the list stays visible (see *Why the lock screen only covers Now Playing*).
 
