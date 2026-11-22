@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Build the Twist Rockbox theme variants.
+
+    build/venv/bin/python tools/build.py               # public build: themes/
+    build/venv/bin/python tools/build.py --personal    # Bauhaus build: private/themes/
+    build/venv/bin/python tools/build.py twist-light   # only the named variants
+
+Converts the font family to Rockbox .fnt files and renders the skin templates
+in src/skin/ once per variant into <out>/<variant>/.rockbox/.
+Template placeholders look like {{accent}} or {{font_ui}}; see VARIANTS and ROLES.
+
+The public build uses Comfortaa (SIL OFL, src/fonts/). Its Reserved Font Name
+means converted or modified copies may not be called Comfortaa, so the .fnt
+files are named TwistSans. The personal build uses Bauhaus, which is licensed
+for personal use only: its TTFs and output live in private/, never published.
+"""
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src"
+BUILD = ROOT / "build"
+CONVTTF = BUILD / "convttf"
+
+# Metro palettes: one background, one foreground, a "subtle" grey for secondary
+# text, a faint "dim" for the giant artist name, and one accent colour that marks
+# whatever is active.
+MODES = {
+    "dark": dict(bg="000000", fg="ffffff", sub="999999", dim="3a3a3a", trough="333333"),
+    "light": dict(bg="ffffff", fg="000000", sub="707070", dim="cccccc", trough="cccccc"),
+}
+# Accents per mode. The light shades are deeper so text in the accent colour
+# keeps >= 4.5:1 contrast on white (copper e2712b would only reach 3.2:1).
+ACCENTS = {
+    "copper": dict(dark="e2712b", light="c2561a"),  # the orange of the original Zune logo
+    "pink": dict(dark="ff0097", light="d6007f"),    # Windows Phone magenta
+}
+VARIANTS = {
+    "twist": ("dark", "copper"),
+    "twist-pink": ("dark", "pink"),
+    "twist-light": ("light", "copper"),
+    "twist-pink-light": ("light", "pink"),
+}
+
+# name: what the .fnt files are called. weights: TTF per weight, either a path or
+# (variable font, wght value). spacing (optional): extra pixels between letters
+# per role, e.g. spacing=dict(font_small=1).
+FAMILIES = {
+    "public": dict(
+        name="TwistSans", out="themes",
+        weights=dict(regular=("src/fonts/Comfortaa[wght].ttf", 400),
+                     light=("src/fonts/Comfortaa[wght].ttf", 300)),
+        license="src/fonts/Comfortaa-OFL.txt"),
+    "personal": dict(
+        name="Bauhaus", out="private/themes",
+        weights=dict(regular="private/fonts/BauhausRegular.ttf")),
+}
+
+# Font roles: (template key, weight, lowercase-mapped, target line height, kind).
+# Pixel sizes are searched per family so every font gets the line height the
+# layout was designed with, whatever its own metrics are.
+ROLES = [
+    ("font_small", "regular", False, 14, None),   # tray, labels
+    ("font_sub", "regular", False, 18, None),     # secondary text
+    ("font_ui", "regular", False, 21, None),      # lists (theme font)
+    ("font_menu", "light", True, 36, None),       # main menu
+    ("font_head", "light", True, 40, None),       # list headers
+    ("font_clock", "light", False, 78, "ascii"),  # lock screen clock
+    # now playing artist: huge, with the top sliced off every glyph so the name
+    # looks cut by the edge above it (Rockbox can't place text off-screen).
+    # Sized by x-height, not line height, so every family is cut the same way.
+    ("font_cut", "light", True, None, "cut"),
+]
+CUT_XHEIGHT = 42    # x-height of the cut font in pixels
+CUT_VISIBLE = 1.1   # pixels left above the baseline, in x-heights
+
+
+def run(*cmd):
+    subprocess.run([str(c) for c in cmd], check=True, cwd=ROOT,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def convert(ttf, size, extra, out):
+    # -A: our patched convttf keeps the font's own letter spacing. Stock convttf
+    # drops advance widths and side bearings, so straight stems (u n i t) touch.
+    run(CONVTTF, "-A", "-p", size, *extra, "-o", out, ttf)
+    d = out.read_bytes()
+    return int.from_bytes(d[6:8], "little"), int.from_bytes(d[8:10], "little")
+
+
+def xheight_ratio(ttf):
+    """x-height as a fraction of the ascent, measured from the 'x' glyph."""
+    from fontTools.pens.boundsPen import BoundsPen
+    from fontTools.ttLib import TTFont
+    f = TTFont(ttf)
+    gs = f.getGlyphSet()
+    pen = BoundsPen(gs)
+    gs[f.getBestCmap()[ord("x")]].draw(pen)
+    return pen.bounds[3] / f["hhea"].ascent
+
+
+def source_ttf(fam, weight, lower):
+    """Path of the TTF to convert: static instance, optionally lowercase-mapped."""
+    src = fam["weights"][weight]
+    work = BUILD / "ttf"
+    work.mkdir(parents=True, exist_ok=True)
+    if isinstance(src, tuple):
+        path, wght = src
+        ttf = work / f"{fam['name']}-{weight}.ttf"
+        if not ttf.exists():
+            from fontTools.ttLib import TTFont
+            from fontTools.varLib.instancer import instantiateVariableFont
+            f = TTFont(ROOT / path)
+            instantiateVariableFont(f, {"wght": wght}, inplace=True)
+            f.save(ttf)
+    else:
+        ttf = ROOT / src
+    if lower:
+        low = work / f"{fam['name']}-{weight}-lower.ttf"
+        if not low.exists():
+            run(sys.executable, ROOT / "tools/lowercase_font.py", ttf, low)
+        ttf = low
+    return ttf
+
+
+def build_fonts(fam):
+    """Convert one family's roles; returns {template key: fnt file name}."""
+    cache = BUILD / "fonts"
+    cache.mkdir(parents=True, exist_ok=True)
+    names = {}
+    for key, weight, lower, height, kind in ROLES:
+        weight = weight if weight in fam["weights"] else "regular"
+        ttf = source_ttf(fam, weight, lower)
+        style = ("Lower-" if lower else "") + weight.capitalize()
+        extra = ["-s", "32", "-l", "126"] if kind == "ascii" else []
+        if key in fam.get("spacing", {}):
+            extra += ["-c", str(fam["spacing"][key])]
+        tmp = cache / "probe.fnt"
+        if kind == "cut":
+            ratio = xheight_ratio(ttf)
+            metric, target = 1, CUT_XHEIGHT / ratio   # match the ascent that gives CUT_XHEIGHT
+        else:
+            metric, target = 0, height                # match the line height
+        # both metrics are close to linear in pixel size: one probe, then refine
+        size = round(target)
+        m = convert(ttf, size, extra, tmp)[metric]
+        size = max(1, round(size * target / m))
+        while True:
+            h, asc = convert(ttf, size, extra, tmp)
+            if (h, asc)[metric] <= target or size == 1:
+                break
+            size -= 1
+        if kind == "cut":
+            extra = extra + ["-Ta", str(asc - round(CUT_VISIBLE * asc * ratio))]
+            style += "-Cut"
+        name = f"{size}-{fam['name']}-{style}.fnt"
+        out = cache / name
+        if not out.exists() or out.stat().st_mtime < ttf.stat().st_mtime:
+            convert(ttf, size, extra, out)
+        names[key] = name
+    (cache / "probe.fnt").unlink(missing_ok=True)
+    return names
+
+
+# tray viewports shown on every screen (label viewport chosen separately)
+TRAY = ("%Vd(trc)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>"
+        "%?bp<%Vd(bch)|%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>>")
+
+
+def render(text, vals):
+    text = text.replace("{{tray}}", TRAY)
+    for k, v in vals.items():
+        text = text.replace("{{" + k + "}}", str(v))
+    if "{{" in text:
+        raise SystemExit(f"unfilled placeholder near: {text[text.index('{{'):][:40]}")
+    return text
+
+
+def build_variant(name, mode, accent, fam, fonts):
+    vals = dict(MODES[mode], accent=ACCENTS[accent][mode], name=name,
+                label=f"{accent}, {mode}", **fonts)
+    dst = ROOT / fam["out"] / name / ".rockbox"
+    if dst.exists():
+        shutil.rmtree(dst)
+    for sub in ("fonts", "themes", "wps"):
+        (dst / sub).mkdir(parents=True)
+    for f in fonts.values():
+        shutil.copy2(BUILD / "fonts" / f, dst / "fonts" / f)
+    if "license" in fam:
+        shutil.copy2(ROOT / fam["license"], dst / "fonts" / f"{fam['name']}-License.txt")
+    tpl = SRC / "skin"
+    (dst / f"themes/{name}.cfg").write_text(render((tpl / "theme.cfg").read_text(), vals))
+    (dst / f"wps/{name}.sbs").write_text(render((tpl / "theme.sbs").read_text(), vals))
+    (dst / f"wps/{name}.wps").write_text(render((tpl / "theme.wps").read_text(), vals))
+    # progress bar fill and trough images
+    (dst / f"wps/{name}").mkdir()
+    from PIL import Image
+    Image.new("RGB", (296, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
+    Image.new("RGB", (296, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
+    print(f"built {fam['out']}/{name:18} ({vals['label']}, {fam['name']})")
+
+
+def main():
+    args = sys.argv[1:]
+    fam = FAMILIES["personal" if "--personal" in args else "public"]
+    only = [a for a in args if not a.startswith("--")]
+    fonts = build_fonts(fam)
+    for name, (mode, accent) in VARIANTS.items():
+        if not only or name in only:
+            build_variant(name, mode, accent, fam, fonts)
+
+
+if __name__ == "__main__":
+    main()

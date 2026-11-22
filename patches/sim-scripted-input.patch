@@ -1,0 +1,52 @@
+--- a/firmware/target/hosted/sdl/button-sdl.c
++++ b/firmware/target/hosted/sdl/button-sdl.c
+@@ -391,10 +391,41 @@
+ }
+ #endif
+ 
++/* zuneTheme: scripted input. If RBSIM_FIFO is set, a thread reads lines
++ * from that FIFO: "<SDL key name> [hold_ms]" taps a key, "sleep <ms>" waits. */
++#include <stdio.h>
++#include <stdlib.h>
++static int rbsim_script_thread(void *arg)
++{
++    const char *path = (const char *)arg;
++    char line[128];
++    for (;;) {
++        FILE *f = fopen(path, "r");
++        if (!f) return 0;
++        while (fgets(line, sizeof line, f)) {
++            char name[64]; int ms = 60;
++            if (sscanf(line, "%63s %d", name, &ms) < 1) continue;
++            if (!strcmp(name, "sleep")) { SDL_Delay(ms); continue; }
++            SDL_Keycode k = SDL_GetKeyFromName(name);
++            if (k == SDLK_UNKNOWN) { printf("rbsim: unknown key %s\n", name); continue; }
++            SDL_Event e; memset(&e, 0, sizeof e);
++            e.type = SDL_KEYDOWN; e.key.state = SDL_PRESSED; e.key.keysym.sym = k;
++            SDL_PushEvent(&e);
++            SDL_Delay(ms);
++            e.type = SDL_KEYUP; e.key.state = SDL_RELEASED;
++            SDL_PushEvent(&e);
++            SDL_Delay(40);
++        }
++        fclose(f);
++    }
++}
++
+ void gui_message_loop(void)
+ {
+     SDL_Event event;
+     bool quit;
++    if (getenv("RBSIM_FIFO"))
++        SDL_CreateThread(rbsim_script_thread, "rbsim", getenv("RBSIM_FIFO"));
+ 
+     do {
+         /* wait for the next event */
+@@ -670,6 +701,7 @@
+     }
+ #endif
+ 
++    if (getenv("RBSIM_DEBUG")) printf("rbsim: key %d pressed %d btn 0x%x\n", key, pressed, new_btn);
+     /* Update global button press state */
+     if (pressed)
+         btn |= new_btn;

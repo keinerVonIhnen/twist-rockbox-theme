@@ -1,0 +1,68 @@
+--- a/tools/convttf.c
++++ b/tools/convttf.c
+@@ -102,6 +102,22 @@
+ int             oflag       = 0;
+ char            outfile[1024];
+ float           between_chr = 0.0f;
++/* zuneTheme: -A places glyphs by the font's advance width and left side
++ * bearing instead of packing the ink tightly and centring it */
++int             use_advance = 0;
++
++static int advance_layout(FT_GlyphSlot slot, int *col_off)
++{
++    int adv = (int)((slot->metrics.horiAdvance + (FT_Pos)(between_chr * 64) + 32) >> 6);
++    int left = slot->bitmap_left;
++    int shift = left < 0 ? -left : 0;          /* negative bearing (j, f): widen the cell */
++    int ink = ABS(slot->bitmap.pitch);
++    int width = adv + shift;
++    if (left + shift + ink > width)
++        width = left + shift + ink;            /* ink overhangs the advance */
++    *col_off = left + shift;
++    return width;
++}
+ float           between_row = 0.0f;
+ int             hv_resolution = 60;
+ int             dump_glyphs = 0;
+@@ -208,7 +224,8 @@
+         "    -t N   Index of true type collection. It must be start from 0.(default N=0).\n"
+         "    -ta    Convert all fonts in ttc (ignores outfile option)\n"
+         "    -w     Don't try to make digits (0-9) equally wide\n"
+-        "    -L     Use lighter hinting algorithm\n"
++        "    -L     Use lighter hinting algorithm\n" \
++        "    -A     Keep the font's own letter spacing (advance widths, side bearings)\n"
+     };
+     fprintf(stderr, "%s", help);
+     exit( 1 );
+@@ -516,7 +533,12 @@
+ {
+     int width;
+ 
+-    if (code >= '0' && code <= '9' && digit_width)
++    if (use_advance)
++    {
++        int unused;
++        width = advance_layout(face->glyph, &unused);
++    }
++    else if (code >= '0' && code <= '9' && digit_width)
+     {
+         width = digit_width;
+     }
+@@ -815,6 +837,8 @@
+         col_off = w - stride;
+         if (col_off > 1) col_off /= 2;
+         if (col_off < 0) col_off = 0;
++        if (use_advance)
++            advance_layout(slot, &col_off);
+ 
+         for(row=0; row < glyph_height; row++)
+         {
+@@ -1254,6 +1278,9 @@
+                 while (*p && *p != ' ')
+                     p++;
+                 break;
++            case 'A':     /* zuneTheme: use the font's own spacing */
++                use_advance = 1;
++                break;
+             case 'L':     /* Light rendering algorithm */
+                 ft_load_opts |= FT_LOAD_TARGET_LIGHT;
+                 break;

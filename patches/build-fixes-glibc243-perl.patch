@@ -1,0 +1,25 @@
+--- a/lib/rbcodec/codecs/lib/codeclib.c
++++ b/lib/rbcodec/codecs/lib/codeclib.c
+@@ -136,9 +136,9 @@
+     return(ci->memcmp(s1,s2,n));
+ }
+ 
+-void* memchr(const void *s, int c, size_t n)
++void* (memchr)(const void *s, int c, size_t n)
+ {
+-    return(ci->memchr(s,c,n));
++    return((ci->memchr)(s,c,n));
+ }
+ 
+ void *memmove(void *dest, const void *src, size_t n)
+--- a/tools/updatelang
++++ b/tools/updatelang
+@@ -13,7 +13,7 @@
+ use File::Basename;
+ use Unicode::Normalize;
+ 
+-use open qw( :std :encoding(UTF-8) );
++binmode(STDIN, ":encoding(UTF-8)"); binmode(STDOUT, ":encoding(UTF-8)"); binmode(STDERR, ":encoding(UTF-8)"); use PerlIO::encoding;
+ binmode(STDOUT, ":encoding(UTF-8)");
+ 
+ sub trim {
