@@ -10,21 +10,24 @@
 # With the hold switch on, this screen becomes the lock screen: track info at
 # the top, a huge clock and the date at the bottom left.
 #
-# Progress bars are images (fill + backdrop), not viewport colours:
-# Rockbox clears a viewport that gets hidden with its background colour, which
-# would leave a stray grey line behind when switching between the two layouts.
+# Progress bars are drawn in colours, so Dynamic Colors recolours them with the
+# rest of the accent: the fill is the viewport foreground, the trough its
+# background. Rockbox clears a viewport that gets hidden with its background
+# colour, so every bar must be covered by viewports of the other layout:
+#   now playing bar  y 212-214  covered by the lock screen's weekday and month
+#   lock screen bar  y 86-87    covered by the art and the title, plus "wgap"
+#                               between them, or by "lkg" when playback stops
 #
 %Fl(2,14-TwistSans-Regular.fnt)
 %Fl(3,91-TwistSans-Lower-Light-Cut.fnt)
 %Fl(5,82-TwistSans-Light.fnt)
 %Fl(6,18-TwistSans-Regular.fnt)
 #
-%xl(tr,trough.bmp,0,0)
 #
 # keep the base skin (tray) visible
 %we
 #
-%?mh<%Vd(lkc)%Vd(lkw)%Vd(lkm)%?if(%mp, >, 1)<%Vd(lks)%Vd(lkt)%Vd(lka)%Vd(lkp)>|%Vd(wa)%?C<%Vd(wart)|%Vd(wtile)%Vd(wtil)>%Vd(wt)%Vd(wal)%Vd(wyr)%?if(%pp, <, %pe)<%Vd(wnl)%Vd(wnt)>%Vd(wpb)%Vd(wtm)>
+%?mh<%Vd(lkc)%Vd(lkw)%Vd(lkm)%?if(%mp, >, 1)<%Vd(lks)%Vd(lkt)%Vd(lka)%Vd(lkp)|%Vd(lkg)>|%Vd(wa)%?C<%Vd(wart)|%Vd(wtile)%Vd(wtil)>%Vd(wgap)%Vd(wt)%Vd(wal)%Vd(wyr)%?if(%pp, <, %pe)<%Vd(wnl)%Vd(wnt)>%Vd(wpb)%Vd(wtm)>
 #
 # ---------------- Artist ----------------
 %Vl(wa,6,18,314,52,3)
@@ -51,6 +54,10 @@
 %s%al%?id<%id|%?ia<%ia|music>>
 #
 # ---------------- Details ----------------
+# the gap between art and details, empty: it covers the lock screen's bar there
+%Vl(wgap,140,72,12,22,-)
+%Vb(ffffff)
+#
 %Vl(wt,152,72,156,22,-)
 %Vf(000000)
 %Vb(ffffff)
@@ -79,8 +86,8 @@
 # ---------------- Seek ----------------
 %Vl(wpb,12,212,296,3,-)
 %Vf(d6007f)
-%Vb(ffffff)
-%pb(0,0,296,3,image,fill.bmp,backdrop,tr)
+%Vb(cccccc)
+%pb(0,0,296,3,noborder)
 #
 %Vl(wtm,12,220,296,15,2)
 %Vf(707070)
@@ -106,8 +113,12 @@
 #
 %Vl(lkp,12,86,296,2,-)
 %Vf(d6007f)
+%Vb(cccccc)
+%pb(0,0,296,2,noborder)
+#
+# where the bar was once playback stops, so its trough does not stay behind
+%Vl(lkg,12,86,296,2,-)
 %Vb(ffffff)
-%pb(0,0,296,2,image,fill.bmp,backdrop,tr)
 #
 # big clock and date, bottom left
 %Vl(lkc,8,116,312,80,5)
