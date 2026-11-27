@@ -29,6 +29,20 @@ The light variants use deeper shades of each accent, so text in the accent color
 Copy the `.rockbox` folder of the variant you want from `themes/` onto the player's root, merging it with the existing folder. Then go to **Settings → Theme Settings → Browse Themes** and pick it.
 All four variants share their fonts, so installing several costs almost no extra space.
 
+On [PodBox](https://github.com/anthonyfletcher/podbox), take the variant from `themes/podbox/` instead (see *PodBox* below). The stock variants also run on PodBox, without the extras.
+
+## PodBox
+
+PodBox is a Rockbox fork for the iPod Classic and Video. The `themes/podbox/` variants look the same and add a few things that only PodBox can draw:
+
+- **Album covers in lists**: albums, audiobooks, books and podcasts get a 44px cover beside their name. Rows like `[All Tracks]` get a faint empty tile.
+- **Album header**: above an album's tracks, its cover, artist, year, track count and length. The huge title is the album name.
+- **Busy dot**: a small accent dot travels left of the play state while the library or the art cache builds.
+- **Screen labels** for PodBox's own screens (`music`, `search`, `lyrics`, `album covers`, …).
+- **USB screen**: a thin USB glyph instead of the stock message box.
+
+Dynamic Colors (the interface recolored from the album art) is off, so the accent stays copper or pink. To try it, switch on **Settings → Appearance → Interface Colours → Dynamic Colors**. PodBox keeps that choice when the theme is reloaded.
+
 ## How it works
 
 **Lowercase text.** Rockbox skins can't change text case, but Metro headers are lowercase. `tools/lowercase_font.py` makes a copy of the font whose uppercase letters draw the lowercase shapes. Any text rendered in that font comes out lowercase, including menu items, list titles (`%Lt`) and artist names (`%ia`).
@@ -53,7 +67,7 @@ build/venv/bin/python tools/build.py                # all variants -> themes/<va
 build/venv/bin/python tools/build.py twist-light    # or only some
 ```
 
-- **Skin sources:** templates in `src/skin/`, with placeholders like `{{accent}}` and `{{font_ui}}`.
+- **Skin sources:** templates in `src/skin/`, with placeholders like `{{accent}}` and `{{font_ui}}`. Lines between `#if podbox`, `#else` and `#endif` go only into the PodBox build (`themes/podbox/`) or only into the stock one.
 - **Palettes, accents and variants:** set at the top of `tools/build.py`.
 - **Font sizes:** the build searches each font's pixel sizes so every font gets the line heights the layout was designed for. To try a different font, add it to `FAMILIES` in `tools/build.py`.
 - **Personal fonts:** `--personal` builds with a font kept in `private/` (gitignored), for fonts you may use but not redistribute.
@@ -71,6 +85,8 @@ tools/sim.py stop
 Patches, all in `patches/`:
 - `sim-scripted-input.patch`: FIFO input thread (`RBSIM_FIFO`) in `button-sdl.c`
 - `build-fixes-glibc243-perl.patch` plus `nocgen.h`: builds on glibc 2.43 and GCC 16, where C23 `strchr`/`memchr` macros break `rb->strchr(...)`. Pass `nocgen.h` as `-include` in the sim Makefile's `GCCOPTS`. Also builds without the `perl-open` module.
+
+For the PodBox variants, build PodBox's own simulator (`./build-sim.sh` in a PodBox checkout, with `patches/sim-scripted-input.patch` applied), link its `build-sim-ipod6g` folder as `build/podbox-sim`, and set `RBSIM_DIR=build/podbox-sim` for `tools/sim.py`, for example `tools/sim.py start themes/podbox/twist`. The same checkout also builds the patched `convttf`.
 
 The sim's `make install` needs perl's `File::Copy`. Without it, fill `simdisk/.rockbox` by hand with the codecs; `tools/sim.py` installs the theme itself.
 

@@ -5,6 +5,12 @@
 #   header   y 16-60   the current list title in huge lowercase, bleeding off the right edge
 #   list     y 66-234  lists in 20px; the selected row is drawn in the accent colour
 # The main menu has no header: the menu itself is the huge lowercase list.
+#if podbox
+#
+# PodBox: the skin draws every list itself (see List rows): covers beside albums,
+# and above an album's tracks a small header with its cover, artist and length.
+# Busy dots in the tray while the library or the art cache builds.
+#endif
 #
 # Hold: the now playing screen (WPS) turns into a full lock screen. In the menus
 # the list stays and the tray label says "locked". Covering a list doesn't work in
@@ -17,18 +23,35 @@
 %Fl(4,{{font_menu}})
 %Fl(6,{{font_sub}})
 #
+#if podbox
+# which list viewport: main menu -> huge list, an album's tracks -> below the
+# album header, a list with covers -> taller, to the bottom edge
+%?if(%cs, =, 1)<%VI(mm)|%?LH<%VI(alb)|%?Ld<%VI(art)|%VI(m)>>>
+#
+# row layout: the main menu in its huge font, everything else in the list font,
+# 50px tall where the list shows covers
+%?if(%cs, =, 1)<%Lb(menu,312,36)|%Lb(rows,308,21,-,50)>
+#
+# what to draw; on the now playing screen the WPS owns the whole screen while locked
+%?mh<%?if(%cs, =, 2)<|%Vd(trk){{tray}}%?or(%lh,%lb,%lw)<%Vd(bsy)>>|%Vd(trl){{tray}}%?or(%lh,%lb,%lw)<%Vd(bsy)>%?if(%cs, =, 1)<|%?if(%cs, =, 2)<|%Vd(hdr)%?LH<%Vd(ahd)>>>>
+#else
 # which list viewport: main menu -> huge list, usb -> hidden stub
 %?if(%cs, =, 1)<%VI(mm)|%?if(%cs, =, 21)<%VI(u)|%VI(m)>>
 #
 # what to draw; on the now playing screen the WPS owns the whole screen while locked
 %?mh<%?if(%cs, =, 2)<|%Vd(trk){{tray}}>|%Vd(trl){{tray}}%?if(%cs, =, 21)<%Vd(ubg)%Vd(ubd)>%?if(%cs, =, 1)<|%?if(%cs, =, 2)<|%Vd(hdr)>>>
+#endif
 #
 # ---------------- Tray ----------------
 # screen label; while the volume changes it shows the volume instead
 %Vl(trl,12,2,200,15,2)
 %Vf({{sub}})
 %Vb({{bg}})
+#if podbox
+%al%?mv<volume  %pv dB|%?cs<podbox|now playing|recording|fm radio|queue|settings|files|music|plugins|quick settings|pitch|settings|playlists|plugin|menu|system|time & date|bookmarks|shortcuts|track info|usb|album covers|text|images|folders|charts|documents|images|search|lyrics|playback report|search|featured artists|podbox|search|search|listening progress|books|podbox|arcade|podbox>>
+#else
 %al%?mv<volume  %pv dB|%?cs<rockbox|now playing|recording|fm radio|playlist|settings|files|database|plugins|quick settings|pitch|settings|playlists|plugin|menu|system|time & date|bookmarks|shortcuts|track info|usb|rockbox>>
+#endif
 #
 # label while the hold switch is on
 %Vl(trk,12,2,200,15,2)
@@ -80,6 +103,15 @@
 %dr(1,1,17,7,{{bg}})
 %dr(19,2,2,5,{{accent}})
 %bl(2,2,15,5,noborder)
+#if podbox
+#
+# busy: Metro's travelling dot, left of the play state. Text, not %dr: rectangles
+# in %la frames are not drawn.
+%Vl(bsy,194,2,28,15,2)
+%Vf({{accent}})
+%Vb({{bg}})
+%?la<%al•|%al •|%al  •|%al   •|%al    •>
+#else
 #
 # ---------------- USB screen ----------------
 # the list viewport collapses to a stub (see %VI above), clipping the stock usb logo
@@ -92,6 +124,7 @@
 %Vb({{bg}})
 %alyour files are open to the computer.
 %aleject it before you unplug.
+#endif
 #
 # ---------------- Header ----------------
 # x=8 and the full remaining width: long titles run off the right edge on purpose
@@ -110,7 +143,54 @@
 %Vf({{fg}})
 %Vb({{bg}})
 #
+#if podbox
+# an album's tracks, below the album header
+%Vi(alb,12,118,308,116,-)
+%Vf({{fg}})
+%Vb({{bg}})
+#
+# a list with covers: down to the bottom edge, the last row cut off
+%Vi(art,12,66,308,174,-)
+%Vf({{fg}})
+%Vb({{bg}})
+#
+# ---------------- Album header ----------------
+# above an album's tracks: its cover, the artist, then year, tracks and length
+%Vl(ahd,12,66,44,44,-)
+%Vb({{bg}})
+%LH(art)
+#
+%Vl(ahd,68,68,240,19,6)
+%Vf({{fg}})
+%Vb({{bg}})
+%s%al%LH(artist)
+#
+%Vl(ahd,68,89,240,19,6)
+%Vf({{sub}})
+%Vb({{bg}})
+%al%?LH(year)<%LH(year) · |>%LH(tracks) %?if(%LH, =, book)<chapters|%?if(%LH, =, show)<episodes|%?if(%LH(tracks), =, 1)<track|tracks>>>%?LH(length)< · %LH(length)|>
+#
+# ---------------- List rows ----------------
+# One %Vl label per row layout (see %Lb above), drawn once per row. The selected
+# row is in the accent colour, with no bar. Colours go on their own line: on the
+# declaration line they would colour every row.
+%Vl(menu,0,0,312,36,4)
+%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT
+#
+# plain rows first: a row viewport clears its own line, and would wipe the cover
+%Vl(rows,0,0,308,21,-)
+%?La<|%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT>
+#
+# cover rows. [All Tracks], [Random] and the like have no cover: a faint tile.
+# An album without art keeps an empty square; the bg fill clears the last cover.
+%Vl(rows,0,3,44,44,-)
+%?La<%?if(%Lk, =, 5)<%dr(0,0,44,44,{{dim}})|%dr(0,0,44,44,{{bg}})%La>|>
+#
+%Vl(rows,56,14,252,21,-)
+%?La<%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT|>
+#else
 # collapsed 1x1 stub used on the usb screen
 %Vi(u,0,18,1,1,-)
 %Vf({{bg}})
 %Vb({{bg}})
+#endif

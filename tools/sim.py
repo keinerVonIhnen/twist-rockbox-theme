@@ -25,7 +25,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SIM = ROOT / "build/sim"
+# RBSIM_DIR=build/podbox-sim drives a PodBox sim instead of the stock one
+SIM = ROOT / os.environ.get("RBSIM_DIR", "build/sim")
 DISK = SIM / "simdisk"
 FIFO = SIM / "input.fifo"
 PIDF = SIM / "sim.pid"
@@ -49,6 +50,8 @@ def install(variant):
     cfg = (src / "themes" / f"{variant}.cfg").read_text()
     extra = "start in screen: main menu\nidle poweroff: off\nbacklight timeout: always on\n"
     (rb / "config.cfg").write_text(cfg + extra)
+    # PodBox renames a pending config.cfg.new over config.cfg at boot
+    (rb / "config.cfg.new").unlink(missing_ok=True)
 
 
 def send(lines):

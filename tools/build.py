@@ -6,8 +6,10 @@
     build/venv/bin/python tools/build.py twist-light   # only the named variants
 
 Converts the font family to Rockbox .fnt files and renders the skin templates
-in src/skin/ once per variant into <out>/<variant>/.rockbox/.
+in src/skin/ twice per variant: for stock Rockbox into <out>/<variant>/.rockbox/,
+and for PodBox (a Rockbox fork) into <out>/podbox/<variant>/.rockbox/.
 Template placeholders look like {{accent}} or {{font_ui}}; see VARIANTS and ROLES.
+Lines between "#if podbox", "#else" and "#endif" go into only one of the two builds.
 
 The public build uses Comfortaa (SIL OFL, src/fonts/). Its Reserved Font Name
 means converted or modified copies may not be called Comfortaa, so the .fnt
@@ -169,7 +171,46 @@ TRAY = ("%Vd(trc)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>"
         "%?bp<%Vd(bch)|%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>>")
 
 
-def render(text, vals):
+def select_lines(text, podbox):
+    """Keep the lines of the "#if podbox" / "#else" / "#endif" blocks this build wants."""
+    out, keep = [], [True]
+    for line in text.splitlines(keepends=True):
+        tag = line.strip()
+        if tag == "#if podbox":
+            keep.append(keep[-1] and podbox)
+        elif tag == "#else":
+            keep[-1] = keep[-2] and not keep[-1]
+        elif tag == "#endif":
+            keep.pop()
+        elif keep[-1]:
+            out.append(line)
+    if len(keep) != 1:
+        raise SystemExit("unbalanced #if podbox")
+    return "".join(out)
+
+
+def usb_image(path):
+    """PodBox's USB screen picture: a USB trident in a thin circle, 1-bit.
+    Dark pixels are drawn in the theme's foreground, so one file fits every variant."""
+    from PIL import Image, ImageDraw
+    k = 4                                        # drawn 4x, then scaled down
+    img = Image.new("L", (72 * k, 72 * k), 255)
+    d = ImageDraw.Draw(img)
+    w = 2 * k
+    d.ellipse((k, k, 71 * k, 71 * k), outline=0, width=w)
+    d.line((36 * k, 22 * k, 36 * k, 54 * k), fill=0, width=w)            # stem
+    d.polygon([(36 * k, 15 * k), (31 * k, 23 * k), (41 * k, 23 * k)], fill=0)
+    d.line((36 * k, 45 * k, 26 * k, 38 * k, 26 * k, 33 * k), fill=0, width=w)
+    d.ellipse((23 * k, 28 * k, 29 * k, 34 * k), fill=0)                 # left: dot
+    d.line((36 * k, 49 * k, 46 * k, 42 * k, 46 * k, 36 * k), fill=0, width=w)
+    d.rectangle((43 * k, 31 * k, 49 * k, 37 * k), fill=0)               # right: square
+    d.ellipse((32 * k, 52 * k, 40 * k, 60 * k), fill=0)                 # base
+    img = img.resize((72, 72), Image.LANCZOS).point(lambda v: 255 if v > 140 else 0)
+    img.convert("1").save(path)
+
+
+def render(text, vals, podbox=False):
+    text = select_lines(text, podbox)
     text = text.replace("{{tray}}", TRAY)
     for k, v in vals.items():
         text = text.replace("{{" + k + "}}", str(v))
@@ -178,10 +219,11 @@ def render(text, vals):
     return text
 
 
-def build_variant(name, mode, accent, fam, fonts):
+def build_variant(name, mode, accent, fam, fonts, podbox=False):
     vals = dict(MODES[mode], accent=ACCENTS[accent][mode], name=name,
-                label=f"{accent}, {mode}", **fonts)
-    dst = ROOT / fam["out"] / name / ".rockbox"
+                label=f"{accent}, {mode}" + (", PodBox" if podbox else ""), **fonts)
+    out = fam["out"] + ("/podbox" if podbox else "")
+    dst = ROOT / out / name / ".rockbox"
     if dst.exists():
         shutil.rmtree(dst)
     for sub in ("fonts", "themes", "wps"):
@@ -191,15 +233,17 @@ def build_variant(name, mode, accent, fam, fonts):
     if "license" in fam:
         shutil.copy2(ROOT / fam["license"], dst / "fonts" / f"{fam['name']}-License.txt")
     tpl = SRC / "skin"
-    (dst / f"themes/{name}.cfg").write_text(render((tpl / "theme.cfg").read_text(), vals))
-    (dst / f"wps/{name}.sbs").write_text(render((tpl / "theme.sbs").read_text(), vals))
-    (dst / f"wps/{name}.wps").write_text(render((tpl / "theme.wps").read_text(), vals))
+    for ext, sub in (("cfg", "themes"), ("sbs", "wps"), ("wps", "wps")):
+        text = render((tpl / f"theme.{ext}").read_text(), vals, podbox)
+        (dst / f"{sub}/{name}.{ext}").write_text(text)
     # progress bar fill and trough images
     (dst / f"wps/{name}").mkdir()
     from PIL import Image
     Image.new("RGB", (296, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
     Image.new("RGB", (296, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
-    print(f"built {fam['out']}/{name:18} ({vals['label']}, {fam['name']})")
+    if podbox:
+        usb_image(dst / f"wps/{name}/usb.bmp")
+    print(f"built {out}/{name:18} ({vals['label']}, {fam['name']})")
 
 
 def main():
@@ -210,6 +254,7 @@ def main():
     for name, (mode, accent) in VARIANTS.items():
         if not only or name in only:
             build_variant(name, mode, accent, fam, fonts)
+            build_variant(name, mode, accent, fam, fonts, podbox=True)
 
 
 if __name__ == "__main__":
