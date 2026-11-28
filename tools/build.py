@@ -236,13 +236,15 @@ def build_variant(name, mode, accent, fam, fonts, podbox=False):
     for ext, sub in (("cfg", "themes"), ("sbs", "wps"), ("wps", "wps")):
         text = render((tpl / f"theme.{ext}").read_text(), vals, podbox)
         (dst / f"{sub}/{name}.{ext}").write_text(text)
-    # progress bar fill and trough images
     (dst / f"wps/{name}").mkdir()
-    from PIL import Image
-    Image.new("RGB", (296, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
-    Image.new("RGB", (296, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
     if podbox:
+        # PodBox draws the progress bars in colours, so Dynamic Colors reaches them
         usb_image(dst / f"wps/{name}/usb.bmp")
+    else:
+        # progress bar fill and trough images
+        from PIL import Image
+        Image.new("RGB", (296, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
+        Image.new("RGB", (296, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
     print(f"built {out}/{name:18} ({vals['label']}, {fam['name']})")
 
 
