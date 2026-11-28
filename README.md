@@ -26,10 +26,12 @@ The light variants use deeper shades of each accent, so text in the accent color
 
 ## Installing
 
-Copy the `.rockbox` folder of the variant you want from `themes/` onto the player's root, merging it with the existing folder. Then go to **Settings → Theme Settings → Browse Themes** and pick it.
+Download the zip of the variant you want from the [releases](https://github.com/keinerVonIhnen/twist-rockbox-theme/releases) and unzip it onto the player's root, merging its `.rockbox` folder with the existing one. Then go to **Settings → Theme Settings → Browse Themes** and pick it.
 All four variants share their fonts, so installing several costs almost no extra space.
 
-On [PodBox](https://github.com/anthonyfletcher/podbox), take the variant from `themes/podbox/` instead (see *PodBox* below). The stock variants also run on PodBox, without the extras.
+On [PodBox](https://github.com/anthonyfletcher/podbox), take the `-podbox` zip instead, such as `twist-podbox.zip` (see *PodBox* below). It needs PodBox: on stock Rockbox its menus fall back to the default look. The plain zips run on both, without PodBox's extras. Both use the same file names, so installing one variant's PodBox zip replaces its plain one.
+
+The same files are in `themes/` (plain) and `themes/podbox/` if you'd rather copy them from the repository.
 
 ## PodBox
 
@@ -41,7 +43,7 @@ PodBox is a Rockbox fork for the iPod Classic and Video. The `themes/podbox/` va
 - **Screen labels** for PodBox's own screens (`music`, `search`, `lyrics`, `album covers`, …).
 - **USB screen**: a thin USB glyph instead of the stock message box.
 
-Dynamic Colors (the interface recolored from the album art) is off, so the accent stays copper or pink. To try it, switch on **Settings → Appearance → Interface Colours → Dynamic Colors**. PodBox keeps that choice when the theme is reloaded.
+Dynamic Colors (the interface recolored from the album art) is off, so the accent stays copper or pink. To try it, switch on **Settings → Appearance → Interface Colours → Dynamic Colors**. PodBox keeps that choice when the theme is reloaded. The accent, the progress bars included, then takes a color PodBox picks to go with the cover. On older PodBox builds, Now Playing can come up nearly empty with Dynamic Colors on; that is fixed in PodBox itself, so update PodBox if you see it.
 
 ## How it works
 
@@ -71,6 +73,7 @@ build/venv/bin/python tools/build.py twist-light    # or only some
 - **Palettes, accents and variants:** set at the top of `tools/build.py`.
 - **Font sizes:** the build searches each font's pixel sizes so every font gets the line heights the layout was designed for. To try a different font, add it to `FAMILIES` in `tools/build.py`.
 - **Personal fonts:** `--personal` builds with a font kept in `private/` (gitignored), for fonts you may use but not redistribute.
+- **Release zips:** `build/venv/bin/python tools/release.py` packs `themes/` into `build/release/`, a plain and a `-podbox` zip per variant. Commit the build first; it refuses to pack uncommitted themes.
 
 ## Simulator
 
