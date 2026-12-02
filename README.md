@@ -43,7 +43,7 @@ PodBox is a Rockbox fork for the iPod Classic and Video. The `themes/podbox/` va
 - **Screen labels** for PodBox's own screens (`music`, `search`, `lyrics`, `album covers`, …).
 - **USB screen**: a thin USB glyph instead of the stock message box.
 
-Dynamic Colors (the interface recolored from the album art) is off, so the accent stays copper or pink. To try it, switch on **Settings → Appearance → Interface Colours → Dynamic Colors**. PodBox keeps that choice when the theme is reloaded. The accent, the progress bars included, then takes a color PodBox picks to go with the cover. On older PodBox builds, Now Playing can come up nearly empty with Dynamic Colors on; that is fixed in PodBox itself, so update PodBox if you see it.
+Dynamic Colors (the interface recolored from the album art) is off, so the accent stays copper or pink. To try it, switch on **Settings → Appearance → Interface Colours → Dynamic Colors**. PodBox keeps that choice when the theme is reloaded. The accent, the progress bars included, then takes a color PodBox picks to go with the cover, and the unselected list rows are drawn a little dimmer so the selected one stands out whatever the cover. On older PodBox builds, Now Playing can come up nearly empty with Dynamic Colors on; that is fixed in PodBox itself, so update PodBox if you see it.
 
 ## How it works
 

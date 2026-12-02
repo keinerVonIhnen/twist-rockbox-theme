@@ -174,12 +174,21 @@
 # One %Vl label per row layout (see %Lb above), drawn once per row. The selected
 # row is in the accent colour, with no bar. Colours go on their own line: on the
 # declaration line they would colour every row.
+#
+# The other rows are the foreground, written as a palette word so that with
+# Dynamic Colors on they are the album's text colour at 75%. PodBox carries the
+# accent over to each album and falls back to plain white where it can't keep its
+# hue (dark green, blue and teal covers); with the album text white as well, the
+# selected row would vanish among the rest. With no album palette the word is
+# just {{fg}}.
+# Not accent~dominant: that syntax is from PodBox 2026-11-28, and an unknown
+# colour word makes older builds reject the whole skin.
 %Vl(menu,0,0,312,36,4)
-%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT
+%?Lc<%Vf({{accent}})|%Vf(accent.75:{{fg}})>%s%LT
 #
 # plain rows first: a row viewport clears its own line, and would wipe the cover
 %Vl(rows,0,0,308,21,-)
-%?La<|%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT>
+%?La<|%?Lc<%Vf({{accent}})|%Vf(accent.75:{{fg}})>%s%LT>
 #
 # cover rows. [All Tracks], [Random] and the like have no cover: a faint tile.
 # An album without art keeps an empty square; the bg fill clears the last cover.
@@ -187,7 +196,7 @@
 %?La<%?if(%Lk, =, 5)<%dr(0,0,44,44,{{dim}})|%dr(0,0,44,44,{{bg}})%La>|>
 #
 %Vl(rows,56,14,252,21,-)
-%?La<%?Lc<%Vf({{accent}})|%Vf({{fg}})>%s%LT|>
+%?La<%?Lc<%Vf({{accent}})|%Vf(accent.75:{{fg}})>%s%LT|>
 #else
 # collapsed 1x1 stub used on the usb screen
 %Vi(u,0,18,1,1,-)
