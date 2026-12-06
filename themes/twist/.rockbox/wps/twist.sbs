@@ -26,7 +26,7 @@
 #
 # what to draw: the status column everywhere (its clock gives way to the lock
 # screen's clock); the top bar and header everywhere but now playing
-%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>%?or(%bp,%bu)<%Vd(bcd)>%?if(%cs, =, 2)<%?mh<|%Vd(sck)>|%?mh<%Vd(trk)|%Vd(trl)>%?if(%mp, >, 1)<%Vd(tsg)>%Vd(sck)%?if(%cs, =, 21)<%Vd(ubg)%Vd(ubd)>%?if(%cs, =, 1)<|%Vd(hdr)>>
+%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)|%Vd(pss)>>%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>%?or(%bp,%bu)<%Vd(bcd)>%?if(%cs, =, 2)<%?mh<|%Vd(sck)>|%?mh<%Vd(trk)|%Vd(trl)>%?if(%mp, >, 1)<%Vd(tsg)>%Vd(sck)%?if(%cs, =, 21)<%Vd(ubg)%Vd(ubd)>%?if(%cs, =, 1)<|%Vd(hdr)>>
 #
 # ---------------- Top bar ----------------
 # screen label; while the volume changes it shows the volume instead
@@ -66,7 +66,8 @@
 %Vb(333333)
 %pv(0,0,3,56,noborder)
 #
-# play state: playing = triangle, paused = two bars
+# play state: playing = triangle, paused = two bars, stopped = square (so the
+# column keeps its rhythm with nothing playing)
 %Vl(psp,305,190,6,9,-)
 %Vb(000000)
 %dr(0,0,1,9,ffffff)
@@ -79,6 +80,10 @@
 %Vb(000000)
 %dr(0,0,2,9,ffffff)
 %dr(4,0,2,9,ffffff)
+#
+%Vl(pss,305,191,6,6,-)
+%Vb(000000)
+%dr(0,0,6,6,ffffff)
 #
 # battery, standing up: outline, fill in foreground; the fill turns accent when low
 %Vl(bok,304,210,8,18,-)

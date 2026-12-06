@@ -171,7 +171,7 @@ def build_fonts(fam):
 # charger (%bp) or any USB cable (%bu) supplies power: PodBox counts a USB
 # supply as a charger only once the battery is seen taking charge for a few
 # seconds, so with a full battery %bp alone never comes on.
-STATUS = ("%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>"
+STATUS = ("%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)|%Vd(pss)>>"
           "%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>%?or(%bp,%bu)<%Vd(bcd)>")
 SEEK_W = 276   # width of the seek bars, x 12-288
 

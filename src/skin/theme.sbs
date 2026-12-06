@@ -90,7 +90,8 @@
 %Vb({{trough}})
 %pv(0,0,3,56,noborder)
 #
-# play state: playing = triangle, paused = two bars
+# play state: playing = triangle, paused = two bars, stopped = square (so the
+# column keeps its rhythm with nothing playing)
 %Vl(psp,305,190,6,9,-)
 %Vb({{bg}})
 %dr(0,0,1,9,{{fg}})
@@ -103,6 +104,10 @@
 %Vb({{bg}})
 %dr(0,0,2,9,{{fg}})
 %dr(4,0,2,9,{{fg}})
+#
+%Vl(pss,305,191,6,6,-)
+%Vb({{bg}})
+%dr(0,0,6,6,{{fg}})
 #
 # battery, standing up: outline, fill in foreground; the fill turns accent when low
 %Vl(bok,304,210,8,18,-)
