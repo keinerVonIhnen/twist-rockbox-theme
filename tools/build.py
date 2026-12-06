@@ -64,7 +64,7 @@ FAMILIES = {
 # Pixel sizes are searched per family so every font gets the line height the
 # layout was designed with, whatever its own metrics are.
 ROLES = [
-    ("font_small", "regular", False, 14, None),   # tray, labels
+    ("font_small", "regular", False, 14, None),   # top bar, labels
     ("font_sub", "regular", False, 18, None),     # secondary text
     ("font_ui", "regular", False, 21, None),      # lists (theme font)
     ("font_menu", "light", True, 36, None),       # main menu
@@ -166,9 +166,14 @@ def build_fonts(fam):
     return names
 
 
-# tray viewports shown on every screen (label viewport chosen separately)
-TRAY = ("%Vd(trc)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>"
-        "%?bp<%Vd(bch)|%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>>")
+# status column viewports shown on every screen, lock screen included (the
+# clock and busy dot are chosen separately). The charging dot shows while a
+# charger (%bp) or any USB cable (%bu) supplies power: PodBox counts a USB
+# supply as a charger only once the battery is seen taking charge for a few
+# seconds, so with a full battery %bp alone never comes on.
+STATUS = ("%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>"
+          "%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>%?or(%bp,%bu)<%Vd(bcd)>")
+SEEK_W = 276   # width of the seek bars, x 12-288
 
 
 def select_lines(text, podbox):
@@ -211,7 +216,7 @@ def usb_image(path):
 
 def render(text, vals, podbox=False):
     text = select_lines(text, podbox)
-    text = text.replace("{{tray}}", TRAY)
+    text = text.replace("{{status}}", STATUS)
     for k, v in vals.items():
         text = text.replace("{{" + k + "}}", str(v))
     if "{{" in text:
@@ -243,8 +248,8 @@ def build_variant(name, mode, accent, fam, fonts, podbox=False):
     else:
         # progress bar fill and trough images
         from PIL import Image
-        Image.new("RGB", (296, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
-        Image.new("RGB", (296, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
+        Image.new("RGB", (SEEK_W, 4), "#" + vals["trough"]).save(dst / f"wps/{name}/trough.bmp")
+        Image.new("RGB", (SEEK_W, 4), "#" + vals["accent"]).save(dst / f"wps/{name}/fill.bmp")
     print(f"built {out}/{name:18} ({vals['label']}, {fam['name']})")
 
 

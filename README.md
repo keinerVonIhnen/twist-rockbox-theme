@@ -20,9 +20,10 @@ The light variants use deeper shades of each accent, so text in the accent color
 
 - **Main menu**: the menu itself is a giant lowercase list, the way the Zune HD did it.
 - **Lists**: a small lowercase label (`settings`) above the list title in huge lowercase (`sound settings`), like a Windows Phone pivot page. The selected row is drawn in the accent color, with no bar.
-- **Tray**: play state, clock and battery on every screen. The battery turns accent-colored when it's low or charging, and the label shows the volume while you change it.
-- **Now playing**: a giant artist name in a faint gray, cut off by the tray above, the art below and the right screen edge, like the Zune HD's background text. Then album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
-- **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date. In the menus the tray says `locked` and the list stays visible (see *Why the lock screen only covers Now Playing*).
+- **Status column**: down the right edge, like the original Zune's, from the bottom up: battery, play state, volume and the clock (hours over minutes). It leaves the top quarter of the screen free, so the huge headers still run off the right edge above it. The battery's fill turns accent-colored when it's low, and a small accent dot below it shows that a charger or USB cable is connected.
+- **Top bar**: in the menus, the screen label on the left and the current song on the right. The label shows the volume while you change it.
+- **Now playing**: no top bar. A giant artist name in a faint gray, cut off by the top and right screen edges and the art below, like the Zune HD's background text. Then large album art, title, album, year, *up next*, and a thin seek bar. Tracks without art get an accent tile with the album name.
+- **Hold switch**: Now Playing turns into a lock screen with track info, a huge clock and the date; the status column stays, minus its clock. In the menus the top bar says `locked` and the list stays visible (see *Why the lock screen only covers Now Playing*).
 
 ## Installing
 
@@ -39,7 +40,7 @@ PodBox is a Rockbox fork for the iPod Classic and Video. The `themes/podbox/` va
 
 - **Album covers in lists**: albums, audiobooks, books and podcasts get a 44px cover beside their name. Rows like `[All Tracks]` get a faint empty tile.
 - **Album header**: above an album's tracks, its cover, artist, year, track count and length. The huge title is the album name.
-- **Busy dot**: a small accent dot travels left of the play state while the library or the art cache builds.
+- **Busy dot**: a small dot travels at the top of the status column while the library or the art cache builds.
 - **Screen labels** for PodBox's own screens (`music`, `search`, `lyrics`, `album covers`, …).
 - **USB screen**: a thin USB glyph instead of the stock message box.
 

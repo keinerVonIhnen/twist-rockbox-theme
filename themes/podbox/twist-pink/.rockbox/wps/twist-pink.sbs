@@ -1,17 +1,21 @@
 # Twist (pink, dark, PodBox) - base skin
 #
 # Layout, 320x240:
-#   tray     y 0-17    small lowercase screen label left, play state + clock + battery right
+#   top bar  y 0-17    small lowercase screen label left, the current song right
 #   header   y 16-60   the current list title in huge lowercase, bleeding off the right edge
 #   list     y 66-234  lists in 20px; the selected row is drawn in the accent colour
+#   status   x 296-320, y 61-235: a column like the original Zune's, bottom to top
+#            battery (charging dot below it), play state, volume, clock, busy dot. It stays below y 60 so
+#            the header can still run off the right edge above it.
 # The main menu has no header: the menu itself is the huge lowercase list.
+# Now playing has no top bar: the status column is all it keeps of this skin.
 #
 # PodBox: the skin draws every list itself (see List rows): covers beside albums,
 # and above an album's tracks a small header with its cover, artist and length.
-# Busy dots in the tray while the library or the art cache builds.
+# Busy dot at the top of the status column while the library or the art cache builds.
 #
-# Hold: the now playing screen (WPS) turns into a full lock screen. In the menus
-# the list stays and the tray label says "locked". Covering a list doesn't work in
+# Hold: the now playing screen (WPS) turns into a lock screen, keeping battery,
+# play state and volume. In the menus the list stays and the label says "locked". Covering a list doesn't work in
 # Rockbox: lists keep a copy of their viewport and only refresh it on a theme
 # change, so after unlocking the list would stay blank until you press select.
 #
@@ -27,73 +31,91 @@
 #
 # row layout: the main menu in its huge font, everything else in the list font,
 # 50px tall where the list shows covers
-%?if(%cs, =, 1)<%Lb(menu,312,36)|%Lb(rows,308,21,-,50)>
+%?if(%cs, =, 1)<%Lb(menu,282,36)|%Lb(rows,276,21,-,50)>
 #
-# what to draw; on the now playing screen the WPS owns the whole screen while locked
-%?mh<%?if(%cs, =, 2)<|%Vd(trk)%Vd(trc)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>%?bp<%Vd(bch)|%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>>%?or(%lh,%lb,%lw)<%Vd(bsy)>>|%Vd(trl)%Vd(trc)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>%?bp<%Vd(bch)|%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>>%?or(%lh,%lb,%lw)<%Vd(bsy)>%?if(%cs, =, 1)<|%?if(%cs, =, 2)<|%Vd(hdr)%?LH<%Vd(ahd)>>>>
+# what to draw: the status column everywhere (its clock and busy dot give way to
+# the lock screen's clock); the top bar and header everywhere but now playing
+%Vd(svo)%?if(%mp, =, 3)<%Vd(psu)|%?if(%mp, >, 1)<%Vd(psp)>>%?if(%bl, <, 16)<%Vd(blo)|%Vd(bok)>%?or(%bp,%bu)<%Vd(bcd)>%?if(%cs, =, 2)<%?mh<|%Vd(sck)%?or(%lh,%lb,%lw)<%Vd(bsy)>>|%?mh<%Vd(trk)|%Vd(trl)>%?if(%mp, >, 1)<%Vd(tsg)>%Vd(sck)%?or(%lh,%lb,%lw)<%Vd(bsy)>%?if(%cs, =, 1)<|%Vd(hdr)%?LH<%Vd(ahd)>>>
 #
-# ---------------- Tray ----------------
+# ---------------- Top bar ----------------
 # screen label; while the volume changes it shows the volume instead
-%Vl(trl,12,2,200,15,2)
+%Vl(trl,12,2,124,15,2)
 %Vf(999999)
 %Vb(000000)
 %al%?mv<volume  %pv dB|%?cs<podbox|now playing|recording|fm radio|queue|settings|files|music|plugins|quick settings|pitch|settings|playlists|plugin|menu|system|time & date|bookmarks|shortcuts|track info|usb|album covers|text|images|folders|charts|documents|images|search|lyrics|playback report|search|featured artists|podbox|search|search|listening progress|books|podbox|arcade|podbox>>
 #
 # label while the hold switch is on
-%Vl(trk,12,2,200,15,2)
+%Vl(trk,12,2,124,15,2)
 %Vf(ff0097)
 %Vb(000000)
 %allocked
 #
-# clock
-%Vl(trc,236,2,46,15,2)
+# the current song, while one is playing or paused
+%Vl(tsg,144,2,166,15,2)
+%Vf(999999)
+%Vb(000000)
+%s%ar%?it<%it|%fn>%?ia< · %ia|>
+#
+# ---------------- Status column ----------------
+# Centred on x=308. Each element is its own viewport no bigger than what it
+# draws, so none of them clears a neighbour. All in the text colour, like the
+# Zune's white status icons; the accent is kept for a low battery and the
+# charging dot.
+#
+# clock, hours over minutes: the skin can only draw text horizontally
+%Vl(sck,296,78,24,36,6)
 %Vf(ffffff)
 %Vb(000000)
-%ar%?cf<%cH|%cl>:%cM
+%ac%?cf<%cH|%cl>
+%ac%cM
+#
+# volume: the fill is the viewport foreground, the trough its background
+%Vl(svo,307,122,3,56,-)
+%Vf(ffffff)
+%Vb(333333)
+%pv(0,0,3,56,noborder)
 #
 # play state: playing = triangle, paused = two bars
-%Vl(psp,224,5,6,9,-)
+%Vl(psp,305,190,6,9,-)
 %Vb(000000)
-%dr(0,0,1,9,ff0097)
-%dr(1,1,1,7,ff0097)
-%dr(2,2,1,5,ff0097)
-%dr(3,3,1,3,ff0097)
-%dr(4,4,1,1,ff0097)
+%dr(0,0,1,9,ffffff)
+%dr(1,1,1,7,ffffff)
+%dr(2,2,1,5,ffffff)
+%dr(3,3,1,3,ffffff)
+%dr(4,4,1,1,ffffff)
 #
-%Vl(psu,224,5,6,9,-)
+%Vl(psu,305,190,6,9,-)
 %Vb(000000)
-%dr(0,0,2,9,ff0097)
-%dr(4,0,2,9,ff0097)
+%dr(0,0,2,9,ffffff)
+%dr(4,0,2,9,ffffff)
 #
-# battery: outline, fill in foreground; accent while charging or low
-%Vl(bok,288,5,22,9,-)
+# battery, standing up: outline, fill in foreground; the fill turns accent when low
+%Vl(bok,304,210,8,18,-)
 %Vf(ffffff)
 %Vb(000000)
-%dr(0,0,19,9,ffffff)
-%dr(1,1,17,7,000000)
-%dr(19,2,2,5,ffffff)
-%bl(2,2,15,5,noborder)
+%dr(2,0,4,2,ffffff)
+%dr(0,2,8,16,ffffff)
+%dr(1,3,6,14,000000)
+%bl(2,4,4,12,noborder)
 #
-%Vl(blo,288,5,22,9,-)
+%Vl(blo,304,210,8,18,-)
 %Vf(ff0097)
 %Vb(000000)
-%dr(0,0,19,9,ffffff)
-%dr(1,1,17,7,000000)
-%dr(19,2,2,5,ffffff)
-%bl(2,2,15,5,noborder)
+%dr(2,0,4,2,ffffff)
+%dr(0,2,8,16,ffffff)
+%dr(1,3,6,14,000000)
+%bl(2,4,4,12,noborder)
 #
-%Vl(bch,288,5,22,9,-)
-%Vf(ff0097)
+# plugged in: a small round dot below the battery, as in Iris
+%Vl(bcd,306,231,4,4,-)
 %Vb(000000)
-%dr(0,0,19,9,ff0097)
-%dr(1,1,17,7,000000)
-%dr(19,2,2,5,ff0097)
-%bl(2,2,15,5,noborder)
+%dr(1,0,2,4,ff0097)
+%dr(0,1,4,2,ff0097)
 #
-# busy: Metro's travelling dot, left of the play state. Text, not %dr: rectangles
-# in %la frames are not drawn.
-%Vl(bsy,194,2,28,15,2)
-%Vf(ff0097)
+# busy: Metro's travelling dot, at the top of the status column. Text, not %dr:
+# rectangles in %la frames are not drawn.
+%Vl(bsy,298,61,22,15,2)
+%Vf(ffffff)
 %Vb(000000)
 %?la<%al•|%al •|%al  •|%al   •|%al    •>
 #
@@ -105,22 +127,22 @@
 %al%?cs<%Lt|now playing|recording|fm radio|playlist|%Lt|%Lt|%Lt|plugins|quick settings|pitch|%Lt|playlists|%Lt|%Lt|%Lt|%Lt|bookmarks|shortcuts|track info|connected|%Lt>
 #
 # ---------------- Lists ----------------
-%Vi(m,12,66,308,168,-)
+%Vi(m,12,66,276,168,-)
 %Vf(ffffff)
 %Vb(000000)
 #
 # main menu: the big lowercase list
-%Vi(mm,8,22,312,216,4)
+%Vi(mm,8,22,282,216,4)
 %Vf(ffffff)
 %Vb(000000)
 #
 # an album's tracks, below the album header
-%Vi(alb,12,118,308,116,-)
+%Vi(alb,12,118,276,116,-)
 %Vf(ffffff)
 %Vb(000000)
 #
 # a list with covers: down to the bottom edge, the last row cut off
-%Vi(art,12,66,308,174,-)
+%Vi(art,12,66,276,174,-)
 %Vf(ffffff)
 %Vb(000000)
 #
@@ -130,12 +152,12 @@
 %Vb(000000)
 %LH(art)
 #
-%Vl(ahd,68,68,240,19,6)
+%Vl(ahd,68,68,220,19,6)
 %Vf(ffffff)
 %Vb(000000)
 %s%al%LH(artist)
 #
-%Vl(ahd,68,89,240,19,6)
+%Vl(ahd,68,89,220,19,6)
 %Vf(999999)
 %Vb(000000)
 %al%?LH(year)<%LH(year) · |>%LH(tracks) %?if(%LH, =, book)<chapters|%?if(%LH, =, show)<episodes|%?if(%LH(tracks), =, 1)<track|tracks>>>%?LH(length)< · %LH(length)|>
@@ -153,11 +175,11 @@
 # just ffffff.
 # Not accent~dominant: that syntax is from PodBox 2026-11-28, and an unknown
 # colour word makes older builds reject the whole skin.
-%Vl(menu,0,0,312,36,4)
+%Vl(menu,0,0,282,36,4)
 %?Lc<%Vf(ff0097)|%Vf(accent.75:ffffff)>%s%LT
 #
 # plain rows first: a row viewport clears its own line, and would wipe the cover
-%Vl(rows,0,0,308,21,-)
+%Vl(rows,0,0,276,21,-)
 %?La<|%?Lc<%Vf(ff0097)|%Vf(accent.75:ffffff)>%s%LT>
 #
 # cover rows. [All Tracks], [Random] and the like have no cover: a faint tile.
@@ -165,5 +187,5 @@
 %Vl(rows,0,3,44,44,-)
 %?La<%?if(%Lk, =, 5)<%dr(0,0,44,44,3a3a3a)|%dr(0,0,44,44,000000)%La>|>
 #
-%Vl(rows,56,14,252,21,-)
+%Vl(rows,56,14,220,21,-)
 %?La<%?Lc<%Vf(ff0097)|%Vf(accent.75:ffffff)>%s%LT|>

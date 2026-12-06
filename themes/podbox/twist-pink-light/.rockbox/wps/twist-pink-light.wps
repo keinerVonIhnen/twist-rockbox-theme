@@ -1,11 +1,12 @@
 # Twist (pink, light, PodBox) - while-playing screen
 #
-# Layout, 320x240 (the tray from the base skin stays on top):
-#   artist   y 18-69    giant lowercase artist name in a dim grey, cut off by the
-#                       tray above, the art below and the right screen edge
-#   art      12,72      128x128 album art, or an accent tile with the album name
-#   details  x 152-308  title, album, year, then "up next"
-#   seek     y 212-240  thin accent bar with elapsed / position / remaining
+# Layout, 320x240 (the base skin's status column stays at the right, x 296-320
+# below y 61, so nothing here reaches past x 288 below that):
+#   artist   y 0-51     giant lowercase artist name in a dim grey, cut off by the
+#                       top and right screen edges and the art below
+#   art      12,54      144x144 album art, or an accent tile with the album name
+#   details  x 168-288  title, album, year, then "up next"
+#   seek     y 212-235  thin accent bar with elapsed / position / remaining
 #
 # With the hold switch on, this screen becomes the lock screen: track info at
 # the top, a huge clock and the date at the bottom left.
@@ -15,7 +16,7 @@
 # background. Rockbox clears a viewport that gets hidden with its background
 # colour, so every bar must be covered by viewports of the other layout:
 #   now playing bar  y 212-214  covered by the lock screen's weekday and month
-#   lock screen bar  y 86-87    covered by the art and the title, plus "wgap"
+#   lock screen bar  y 86-87    covered by the art and the album, plus "wgap"
 #                               between them, or by "lkg" when playback stops
 #
 %Fl(2,14-TwistSans-Regular.fnt)
@@ -24,114 +25,114 @@
 %Fl(6,18-TwistSans-Regular.fnt)
 #
 #
-# keep the base skin (tray) visible
+# keep the base skin (status column) visible
 %we
 #
 %?mh<%Vd(lkc)%Vd(lkw)%Vd(lkm)%?if(%mp, >, 1)<%Vd(lks)%Vd(lkt)%Vd(lka)%Vd(lkp)|%Vd(lkg)>|%Vd(wa)%?C<%Vd(wart)|%Vd(wtile)%Vd(wtil)>%Vd(wgap)%Vd(wt)%Vd(wal)%Vd(wyr)%?if(%pp, <, %pe)<%Vd(wnl)%Vd(wnt)>%Vd(wpb)%Vd(wtm)>
 #
 # ---------------- Artist ----------------
-%Vl(wa,6,18,314,52,3)
+%Vl(wa,6,0,314,52,3)
 %Vf(cccccc)
 %Vb(ffffff)
 %al%?ia<%ia|music>
 #
 # ---------------- Album art ----------------
-%Vl(wart,12,72,128,128,-)
+%Vl(wart,12,54,144,144,-)
 %Vb(ffffff)
-%Cl(0,0,128,128,c,c)
+%Cl(0,0,144,144,c,c)
 %Cd
 #
 # no art: a Metro tile in the accent colour, labelled bottom left.
 # Background stays ffffff so hiding the tile clears it to black; the label's
 # accent background is safe because the lock screen clock covers that area.
-%Vl(wtile,12,72,128,128,-)
+%Vl(wtile,12,54,144,144,-)
 %Vb(ffffff)
-%dr(0,0,128,128,d6007f)
+%dr(0,0,144,144,d6007f)
 #
-%Vl(wtil,18,174,116,20,6)
+%Vl(wtil,18,172,132,20,6)
 %Vf(ffffff)
 %Vb(d6007f)
 %s%al%?id<%id|%?ia<%ia|music>>
 #
 # ---------------- Details ----------------
 # the gap between art and details, empty: it covers the lock screen's bar there
-%Vl(wgap,140,72,12,22,-)
+%Vl(wgap,156,78,12,20,-)
 %Vb(ffffff)
 #
-%Vl(wt,152,72,156,22,-)
+%Vl(wt,168,54,120,22,-)
 %Vf(000000)
 %Vb(ffffff)
 %s%al%?it<%it|%fn>
 #
-%Vl(wal,152,96,156,19,6)
+%Vl(wal,168,78,120,19,6)
 %Vf(707070)
 %Vb(ffffff)
 %s%al%id
 #
-%Vl(wyr,152,115,156,19,6)
+%Vl(wyr,168,97,120,19,6)
 %Vf(707070)
 %Vb(ffffff)
 %al%iy
 #
-%Vl(wnl,152,164,156,15,2)
+%Vl(wnl,168,162,120,15,2)
 %Vf(d6007f)
 %Vb(ffffff)
 %alup next
 #
-%Vl(wnt,152,180,156,19,6)
+%Vl(wnt,168,178,120,19,6)
 %Vf(707070)
 %Vb(ffffff)
 %s%al%?It<%It|%Fn>
 #
 # ---------------- Seek ----------------
-%Vl(wpb,12,212,296,3,-)
+%Vl(wpb,12,212,276,3,-)
 %Vf(d6007f)
 %Vb(cccccc)
-%pb(0,0,296,3,noborder)
+%pb(0,0,276,3,noborder)
 #
-%Vl(wtm,12,220,296,15,2)
+%Vl(wtm,12,220,276,15,2)
 %Vf(707070)
 %Vb(ffffff)
 %al%pc%ac%pp of %pe%ar-%pr
 #
 # ---------------- Lock screen ----------------
 # now playing, top left
-%Vl(lks,12,22,296,15,2)
+%Vl(lks,12,22,276,15,2)
 %Vf(d6007f)
 %Vb(ffffff)
 %al%?mp<stopped|now playing|paused|now playing|now playing|now playing>
 #
-%Vl(lkt,12,39,296,22,-)
+%Vl(lkt,12,39,276,22,-)
 %Vf(000000)
 %Vb(ffffff)
 %s%al%?it<%it|%fn>
 #
-%Vl(lka,12,61,296,19,6)
+%Vl(lka,12,61,276,19,6)
 %Vf(707070)
 %Vb(ffffff)
 %s%al%ia
 #
-%Vl(lkp,12,86,296,2,-)
+%Vl(lkp,12,86,276,2,-)
 %Vf(d6007f)
 %Vb(cccccc)
-%pb(0,0,296,2,noborder)
+%pb(0,0,276,2,noborder)
 #
 # where the bar was once playback stops, so its trough does not stay behind
-%Vl(lkg,12,86,296,2,-)
+%Vl(lkg,12,86,276,2,-)
 %Vb(ffffff)
 #
 # big clock and date, bottom left
-%Vl(lkc,8,116,312,80,5)
+%Vl(lkc,8,116,280,80,5)
 %Vf(000000)
 %Vb(ffffff)
 %al%?cf<%cH|%cl>:%cM
 #
-%Vl(lkw,12,192,296,22,-)
+%Vl(lkw,12,192,276,22,-)
 %Vf(000000)
 %Vb(ffffff)
 %al%?cw<sunday|monday|tuesday|wednesday|thursday|friday|saturday>
 #
-%Vl(lkm,12,213,296,22,-)
+%Vl(lkm,12,213,276,22,-)
 %Vf(707070)
 %Vb(ffffff)
 %al%?cm<january|february|march|april|may|june|july|august|september|october|november|december> %cd
